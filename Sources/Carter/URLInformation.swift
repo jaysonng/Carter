@@ -87,6 +87,12 @@ public struct URLInformation: Equatable, Sendable {
     public let publisherName: String?
 
     public let section: String?
+
+    /// The article's full text, as the page's schema.org `articleBody`
+    /// declares it, as plain text. `nil` when the page publishes none: Carter
+    /// does not scrape the visible page for it. Can be long (tens of KB); it
+    /// is bounded only by `maximumBodyBytes`.
+    public let articleBody: String?
     public let faviconURL: URL?
     public let appleTouchIconURL: URL?
     public let twitterCard: TwitterCardInformation?
@@ -134,7 +140,7 @@ extension URLInformation {
             self.imageURL = nil; self.imageSize = nil
             self.publishDate = nil; self.publishedAt = nil; self.modifiedAt = nil
             self.tags = []; self.publisherName = nil
-            self.section = nil; self.faviconURL = nil; self.appleTouchIconURL = nil
+            self.section = nil; self.articleBody = nil; self.faviconURL = nil; self.appleTouchIconURL = nil
             self.twitterCard = nil
             return
         }
@@ -189,6 +195,7 @@ extension URLInformation {
             ?? meta.content(forProperty: "description")
             ?? meta.content(forProperty: "twitter:description")
         self.section = ld?.section ?? meta.content(forProperty: "article:section")
+        self.articleBody = ld?.body
 
         // Tags, from every place a publisher might put them, deduped with
         // order preserved. In one four-site sample each of these was the ONLY

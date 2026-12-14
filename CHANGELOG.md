@@ -9,6 +9,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [2.3.0] - 2026-12-15
+
+### Added
+
+- **`URLInformation.articleBody`** — the article's full text from the page's
+  schema.org `articleBody` (JSON-LD), as plain text: markup stripped,
+  whitespace collapsed, an array of paragraphs joined. `nil` when the page
+  publishes none; Carter does not scrape the visible page for it. Additive
+  only. No change to fetching, redirect vetting or address checks.
+
+---
+
 ## [2.2.1] - 2026-10-25
 
 ### Fixed

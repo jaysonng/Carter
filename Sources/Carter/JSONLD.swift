@@ -139,6 +139,23 @@ struct JSONLD {
 
     var keywords: [String] { list("keywords") }
 
+    /// The article's full text (`articleBody`), whitespace collapsed. Some
+    /// CMSes write it as an array of paragraphs; those are joined. Markup a
+    /// CMS leaves inside it is stripped, so callers get plain text.
+    var body: String? {
+        guard let article, let value = article["articleBody"] else { return nil }
+        let raw: String
+        if let s = value as? String { raw = s }
+        else if let many = value as? [Any] { raw = many.compactMap { $0 as? String }.joined(separator: "\n\n") }
+        else { return nil }
+        let unmarked = raw.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
+        return unmarked
+            .replacingOccurrences(of: "[ \t\u{00A0}]+", with: " ", options: .regularExpression)
+            .replacingOccurrences(of: "\\s*\n\\s*", with: "\n", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .nilIfEmpty
+    }
+
     /// schema.org allows a comma-joined string OR an array; publishers use both.
     private func list(_ key: String) -> [String] {
         guard let article, let value = article[key] else { return [] }
